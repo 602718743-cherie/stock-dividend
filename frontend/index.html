@@ -70,7 +70,7 @@
   /* 卡片 */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
-  .card-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .card-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
   .ck-title{display:flex;flex-direction:column}
   .ck-name{font-weight:700;font-size:16px}
   .ck-code{font-size:12px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
@@ -80,10 +80,36 @@
   .price-line{font-size:12px;color:var(--sub);margin-top:2px}
   .up{color:var(--red)} .down{color:var(--green)}
   .card-actions{display:flex;gap:6px}
-  .icon-btn{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
+
+  /* 卡片头部右侧：布林位置（收起/展开都可见）*/
+  .card-boll{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}
+  .card-boll .cb-dir{font-size:11px}
+  .card-boll .cb-boll{display:flex;gap:8px;align-items:center}
+  .card-boll .cb-boll span{display:inline-flex;align-items:center;gap:2px}
+  .card-boll .cb-boll .lbl{color:var(--sub);font-size:11px}
+  .card-boll .cb-boll .pos-up{color:var(--green);font-weight:700;font-size:12px}
+  .card-boll .cb-boll .pos-mid{color:var(--text);font-weight:700;font-size:12px}
+  .card-boll .cb-boll .pos-down{color:var(--red);font-weight:700;font-size:12px}
+  .card-boll .cb-boll .pos-na{color:var(--gray);font-size:12px}
+
+  /* 趋势标签：好=红，坏=绿 */
+  .tr-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap}
+  .tr-tag.tr-up{background:#fdecea;color:var(--red)}
+  .tr-tag.tr-down{background:#e8f7ee;color:var(--green)}
+  .tr-tag.tr-bottom{background:#fdecea;color:var(--red)}
+  .tr-tag.tr-top{background:#e8f7ee;color:var(--green)}
+  .tr-tag.tr-flat{background:#eef1f5;color:var(--sub)}
+  .tr-tag.tr-na{background:#eef1f5;color:var(--gray)}
+  /* 健康度标签：好=红，坏=绿 */
+  .hl-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;background:#eef1f5;color:var(--sub)}
+  .hl-tag.hl-green{background:#fdecea;color:var(--red)}
+  .hl-tag.hl-yellow{background:#fef5e7;color:var(--amber)}
+  .hl-tag.hl-red{background:#e8f7ee;color:var(--green)}
+  .hl-tag.hl-gray{background:#eef1f5;color:var(--gray)}
+  .icon-btn{min-width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub);padding:0 6px;font-size:12px}
   .icon-btn:hover{background:#f0f3f9;color:var(--text)}
 
-  .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
   .tag.buy{background:#fdecea;color:var(--buy)}
   .tag.sell{background:#e9f8ef;color:var(--sell)}
   .tag.watch{background:#eef1f5;color:var(--watch)}
@@ -91,7 +117,8 @@
   .tag.zone-sell{background:#e9f8ef;color:var(--sell)}
   .tag.zone-watch{background:#eef1f5;color:var(--watch)}
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .dot.g{background:var(--green)} .dot.y{background:var(--amber)} .dot.r{background:var(--red)}
+  /* 好=红，坏=绿（与 tag 配色一致）*/
+  .dot.g{background:var(--red)} .dot.y{background:var(--amber)} .dot.r{background:var(--green)}
 
   .modules{padding:14px 16px}
   .mod{padding:12px 0;border-top:1px dashed var(--line)}
@@ -137,6 +164,23 @@
   .summary .seg-c .e{font-size:14px}
   .summary .seg-c .n{font-weight:700}
   .summary .seg-c.buy .n{color:var(--buy)} .summary .seg-c.sell .n{color:var(--sell)} .summary .seg-c.watch .n{color:var(--sub)}
+
+  /* 视图切换：收起/展开 */
+  .view-toggle{display:flex;gap:2px;background:#eef1f5;border-radius:8px;padding:2px}
+  .view-toggle button{border:none;background:transparent;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--sub);transition:all .15s}
+  .view-toggle button.on{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+  /* Tag 输入区 */
+  .tag-input-wrap{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tag-input-wrap:focus-within{border-color:var(--brand)}
+  .tag-input-wrap input{border:none;outline:none;flex:1;min-width:120px;font-size:13px;padding:4px 0;background:transparent}
+  .tag-list{display:contents}
+  .stock-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;background:#e8f0fe;color:var(--brand);white-space:nowrap}
+  .stock-tag .x-btn{cursor:pointer;color:var(--sub);font-size:14px;line-height:1;margin-left:2px}
+  .stock-tag .x-btn:hover{color:var(--red)}
+
+  /* 收起视图：隐藏三模块 */
+  .card.collapsed .modules{display:none}
 
   /* 明细折叠 */
   details{margin-top:6px}
@@ -207,7 +251,7 @@
 
 <div class="svc-banner" id="svcBanner" style="display:none">
   <div class="b">
-    <span>⚠ <b>取数服务未连接</b>（http://127.0.0.1:8000）。请先运行项目根目录的「启动.command」或在终端执行：<code style="background:#fff;padding:1px 4px;border-radius:4px">.venv/bin/python server/app.py</code></span>
+    <span>⚠ <b>取数服务未连接</b>。请先运行项目根目录的「启动.command」或在终端执行：<code style="background:#fff;padding:1px 4px;border-radius:4px">.venv/bin/python server/app.py</code></span>
     <span class="r" id="svcRetry">立即重试</span>
   </div>
 </div>
@@ -219,14 +263,18 @@
       <button data-sort="yield">股息率高→低</button>
       <button data-sort="code">按代码</button>
     </div>
+    <div class="view-toggle" id="viewToggle">
+      <button data-view="collapsed" class="on">收起</button>
+      <button data-view="expanded">展开</button>
+    </div>
     <span class="last-upd" id="lastUpd"></span>
   </div>
 
   <div class="summary" id="summary" style="display:none">
     <span class="total" id="sumTotal">共关注 0 只</span>
     <span class="sep">|</span>
-    <span class="seg-c buy"><span class="e">🟢</span><span>买入</span><span class="n" id="sumBuy">0</span></span>
-    <span class="seg-c sell"><span class="e">🔴</span><span>卖出</span><span class="n" id="sumSell">0</span></span>
+    <span class="seg-c buy"><span class="e">🔴</span><span>买入</span><span class="n" id="sumBuy">0</span></span>
+    <span class="seg-c sell"><span class="e">🟢</span><span>卖出</span><span class="n" id="sumSell">0</span></span>
     <span class="seg-c watch"><span class="e">⚪</span><span>观望</span><span class="n" id="sumWatch">0</span></span>
   </div>
 
@@ -245,12 +293,16 @@
     <div class="dlg-h"><h3 id="addTitle">添加股票</h3><button class="x" data-close="addModal">✕</button></div>
     <div class="dlg-b">
       <div class="field">
-        <label>股票代码 或 名称（用于搜索解析）</label>
-        <input id="addInput" placeholder="如 601088 / 神华 / 贵州茅台" autocomplete="off">
-        <div class="searchres" id="searchRes" style="display:none"></div>
+        <label>选择股票（输入代码或名称 → 搜索 → 选择 → 生成 tag）</label>
+        <div class="tag-input-wrap" id="tagInputWrap">
+          <div class="tag-list" id="tagList"></div>
+          <input id="addInput" placeholder="如 601088 / 神华 / 贵州茅台" autocomplete="off">
+          <div class="searchres" id="searchRes" style="display:none"></div>
+        </div>
+        <div class="hint">输入后从下拉选择，已选股票显示为 tag，点 tag 右上角 ✕ 删除。</div>
       </div>
       <div class="field">
-        <label>年化股息(TTM) 兜底值（可选）</label>
+        <label>年化股息(TTM) 兜底值（可选，仅对单只添加生效）</label>
         <input id="addTtm" type="number" step="0.001" placeholder="自动取数失败时启用；成功则自动覆盖">
         <div class="hint">仅当自动取数失败时作为兜底使用；不填则不启用兜底。</div>
       </div>
@@ -324,7 +376,7 @@ const CFG = {
   BUY_RATIO: [0.30, 0.30, 0.40],
   SELL_RATIO: [0.50, 0.50],
 };
-const API = "http://127.0.0.1:8000/api";
+const API = `http://${window.location.hostname}:8000/api`;
 const LS = {
   list: "ds_watchlist",
   ops: "ds_operations",
@@ -387,6 +439,21 @@ function bollPos(close, b){
   if(close >= b.upper) return "up";     // 收盘价 ≥ 上轨 = 「上」
   return "mid";
 }
+/* 布林进度百分比：(close - lower) / (upper - lower)，0%=下轨, 100%=上轨 */
+function bollPct(close, b){
+  if(!b || !b.upper || !b.lower) return null;
+  const range = b.upper - b.lower;
+  if(range <= 0) return null;
+  return (close - b.lower) / range;
+}
+/* 展示用布林位置：≥75%=上, ≤25%=下, 中间=中（不影响策略判定）*/
+function bollPosDisplay(close, b){
+  const pct = bollPct(close, b);
+  if(pct === null) return "unknown";
+  if(pct >= 0.75) return "up";
+  if(pct <= 0.25) return "down";
+  return "mid";
+}
 function trend(maArr, days, up, down){
   if(!maArr || maArr.length < days) return "unknown";
   const seg = maArr.slice(maArr.length-days);
@@ -396,6 +463,19 @@ function trend(maArr, days, up, down){
   if(slope > up) return "up";
   if(slope < down) return "down";
   return "flat";
+}
+/* 趋势标签：4 类（上升趋势/下降趋势/底部震荡/高位震荡）
+   上升 = MA60 斜率上行；下降 = MA60 斜率下行；
+   横盘时看日线布林位置：下轨区=底部震荡，上轨区=高位震荡，中间=低位震荡/中位震荡 */
+function trendLabel(tr, bDayPos){
+  if(tr==="up") return {key:"up", text:"上升趋势", cls:"tr-up"};
+  if(tr==="down") return {key:"down", text:"下降趋势", cls:"tr-down"};
+  if(tr==="flat"){
+    if(bDayPos==="down") return {key:"bottom", text:"底部震荡", cls:"tr-bottom"};
+    if(bDayPos==="up") return {key:"top", text:"高位震荡", cls:"tr-top"};
+    return {key:"flat", text:"横盘震荡", cls:"tr-flat"};
+  }
+  return {key:"unknown", text:"数据不足", cls:"tr-na"};
 }
 function yieldOf(price, ttm){ return (price>0 && ttm>0)? ttm/price*100 : 0; }
 function keyPrices(ttm){
@@ -497,6 +577,8 @@ function fmtPct(v){ return (v==null||isNaN(v))? "--" : (v>=0?"+":"")+Number(v).t
 
 let _cache = {};   // code -> computed state (渲染缓存)
 let _sort = "signal";
+let _view = localStorage.getItem("ds_view") || "collapsed"; // 默认收起
+let _cardView = {}; // code -> "collapsed"|"expanded"（单卡覆盖，优先于全局）
 
 function render(){
   const wl = getWatch();
@@ -545,26 +627,28 @@ function cardHTML(c){
   const z = zone(yld);
   const kp = c.keyPrices;
   const dirTag = adv.direction==="buy"
-    ? `<span class="tag buy">🟢 建议买入 · 第${["一","二","三"][(adv.batch||1)-1]}批</span>`
+    ? `<span class="tag buy">🔴 建议买入 · 第${["一","二","三"][(adv.batch||1)-1]}批</span>`
     : adv.direction==="sell"
-    ? `<span class="tag sell">🔴 建议卖出 · 第${["一","二"][(adv.batch||1)-1]}批</span>`
+    ? `<span class="tag sell">🟢 建议卖出 · 第${["一","二"][(adv.batch||1)-1]}批</span>`
     : `<span class="tag watch">⚪ 建议观望</span>`;
+  const hlCls = hl.level==="green"?"hl-green":hl.level==="yellow"?"hl-yellow":hl.level==="red"?"hl-red":"hl-gray";
   const hlTag = hl.level==="green"
-    ? `<span class="dot g"></span> 健康`
+    ? `<span class="dot g"></span>健康`
     : hl.level==="yellow"
-    ? `<span class="dot y"></span> 偏弱`
+    ? `<span class="dot y"></span>偏弱`
     : hl.level==="red"
-    ? `<span class="dot r"></span> 风险`
-    : `<span class="dot" style="background:var(--gray)"></span> --`;
+    ? `<span class="dot r"></span>风险`
+    : `<span class="dot" style="background:var(--gray)"></span>--`;
 
   const chg = c.changePct||0;
   const chgCls = chg>=0? "up":"down";
   const yldColor = yld>=5? "color:var(--buy)":(yld<=4.5&&yld>0?"color:var(--sell)":"");
   const ttmSrc = c.ttmSource? `<span class="src">（股息来源：${c.ttmSource}${c.ttmOverride?" · 手动兜底":""}）</span>`:"";
   const ttmNote = c.ttmOverride? `<div class="hint">⚠ 当前年化股息使用「手动兜底值」，请核对后删除以恢复自动取数</div>`:"";
+  const trInfo = trendLabel(c.trend, c.bDay && c.bDay.dPos);
 
-  return `<div class="card">
-    <div class="card-top">
+  return `<div class="card ${(_cardView[s.code]||_view)==="collapsed"?"collapsed":""}" data-code="${s.code}">
+    <div class="card-top" data-toggle="${s.code}">
       <div class="ck-title">
         <span class="ck-name">${s.name||""} <span class="badge">${s.code}</span></span>
         <span class="price-line">现价 <b>${fmtP(c.price)}</b> <span class="${chgCls}">${fmtPct(chg)}</span> · ${c.tradeDate||""}</span>
@@ -572,6 +656,10 @@ function cardHTML(c){
       <div class="ck-yr">
         <div class="v" style="${yldColor}">股息率 ${yld? yld.toFixed(2):"--"}%</div>
         <div class="l">年化股息 ${fmtP(c.ttm)} 元/股</div>
+      </div>
+      <div class="card-boll">
+        <div class="cb-dir"><span class="tr-tag ${trInfo.cls}">${trInfo.text}</span> <span class="hl-tag ${hlCls}">${hlTag}</span></div>
+        <div class="cb-boll">${bollPosTag(c.bDay,"日")}${bollPosTag(c.bWeek,"周")}${bollPosTag(c.bMonth,"月")}</div>
       </div>
       <div class="card-actions">
         <button class="icon-btn" data-act="refresh" data-code="${s.code}" title="刷新">↻</button>
@@ -586,24 +674,22 @@ function cardHTML(c){
         ${gaugeHTML(c, kp, yld)}
         <div class="levels">${levelsHTML(c, kp, yld)}</div>
       </div>
-      <!-- 技术面区：布林线 + 均线 + 健康度（PRD 9.4）-->
+      <!-- 技术面区：趋势 + 布林线 + 均线 + 健康度（PRD 9.4，平铺）-->
       <div class="mod">
-        <div class="mod-h"><b>📈 技术面区</b> <span class="badge">${hlTag}</span></div>
-        <details>
-          <summary>查看明细 ▾</summary>
-          <div class="tech-grid">
-            <span class="k">均线趋势</span><span class="v">${trText(c.trend)}</span>
-            <span class="k">布林线·日</span><span class="v">${bollText(c.bDay)}</span>
-            <span class="k">布林线·周</span><span class="v">${bollText(c.bWeek)}</span>
-          </div>
-          <div class="reason" style="margin-top:6px">${hl.note} · ${techInterpret(c.trend,c.bDay,c.bWeek)}</div>
-        </details>
+        <div class="mod-h"><b>📈 技术面区</b> <span class="tr-tag ${trInfo.cls}">${trInfo.text}</span> <span class="hl-tag ${hlCls}">${hlTag}</span></div>
+        <div class="tech-grid">
+          <span class="k">当前趋势</span><span class="v">${trInfo.text}（MA60 ${trText(c.trend)}）</span>
+          <span class="k">布林线·日</span><span class="v">${bollText(c.bDay)}</span>
+          <span class="k">布林线·周</span><span class="v">${bollText(c.bWeek)}</span>
+          <span class="k">布林线·月</span><span class="v">${bollText(c.bMonth)}</span>
+        </div>
+        <div class="reason" style="margin-top:6px">${hl.note} · ${techInterpret(c.trend,c.bDay,c.bWeek)}</div>
       </div>
       <!-- 操作建议区：方向 + 策略条件检查清单（PRD 9.4/9.5）-->
       <div class="mod">
         <div class="mod-h"><b>🎯 操作建议区</b> ${dirTag}</div>
         <div class="reason">${adv.reason}</div>
-        ${checklistHTML(c, yld, adv)}
+        ${checklistHTML(c, yld, adv, trInfo)}
       </div>
     </div>
   </div>`;
@@ -611,8 +697,17 @@ function cardHTML(c){
 function trText(t){ return t==="up"?"上升":t==="down"?"下降":t==="flat"?"横盘":"数据不足"; }
 function bollText(b){
   if(!b) return "数据不足";
-  const pos = b.pos==="down"?"下轨(超卖)":b.pos==="up"?"上轨(超买)":"中轨区";
+  // 与标题口径一致：用 dPos（百分比进度判断）而非 pos（严格判断）
+  const dp = b.dPos;
+  const pos = dp==="down"?"下轨(超卖)":dp==="up"?"上轨(超买)":"中轨区";
   return `上${fmtP(b.upper)} / 中${fmtP(b.mid)} / 下${fmtP(b.lower)} · 当前：${pos}`;
+}
+/* 收起视图用的布林位置标签：上/中/下 + 颜色 */
+function bollPosTag(b, label){
+  if(!b || !b.dPos || b.dPos==="unknown") return `<span class="pos-na"><span class="lbl">${label}</span> —</span>`;
+  const txt = b.dPos==="up" ? "上" : b.dPos==="down" ? "下" : "中";
+  const cls = b.dPos==="up" ? "pos-up" : b.dPos==="down" ? "pos-down" : "pos-mid";
+  return `<span class="${cls}"><span class="lbl">${label}</span>${txt}</span>`;
 }
 function techInterpret(tr,bd,bw){
   const w = bw==="down"?"周线布林下轨":bw==="up"?"周线布林上轨":"周线布林中轨";
@@ -634,7 +729,7 @@ function checkItem(ok, warn, cond, stat){
     cond, stat
   };
 }
-function checklistHTML(c, yld, adv){
+function checklistHTML(c, yld, adv, trInfo){
   // 数据不足时不展示清单
   if(!c.price || !c.bDay || !c.bWeek || c.trend==="unknown"){
     return `<div class="checklist"><div class="cl-title">📋 策略条件检查清单</div><div class="muted" style="font-size:12px;padding:4px 0">技术面数据不足，待加载完成后显示条件清单</div></div>`;
@@ -685,7 +780,7 @@ function checklistHTML(c, yld, adv){
     : `→ 结论：${adv.reason||"条件未齐备，继续等待"}`;
 
   return `<div class="checklist">
-    <div class="cl-title">📋 策略条件检查清单（${showBuy?"买入":"卖出"}）</div>
+    <div class="cl-title">📋 策略条件检查清单（${showBuy?"买入":"卖出"}）· 趋势：<span class="tr-tag ${trInfo.cls}" style="font-size:10px;padding:1px 5px">${trInfo.text}</span></div>
     ${items.map(it=>`<div class="cl-item"><span class="ic ${it.cls}">${it.icon}</span><span class="cond">${it.cond}</span><span class="stat">${it.stat}</span></div>`).join("")}
     <div class="cl-conc ${dir}">${concl}</div>
   </div>`;
@@ -734,11 +829,12 @@ function levelsHTML(c, kp, yld){
 async function loadOne(stock){
   _cache[stock.code] = {stock, loading:true};
   render();
-  // 并发取行情、日线、周线、分红
-  const [q, kd, kw, dv] = await Promise.all([
+  // 并发取行情、日线、周线、月线、分红
+  const [q, kd, kw, km, dv] = await Promise.all([
     api("quote",{code:stock.code}),
     api("kline",{code:stock.code, period:"daily", n:130}),
     api("kline",{code:stock.code, period:"weekly", n:80}),
+    api("kline",{code:stock.code, period:"monthly", n:30}),
     api("dividend",{code:stock.code}),
   ]);
   const st = {stock};
@@ -766,15 +862,21 @@ async function loadOne(stock){
     const closes = kd.data.map(x=>+x.close);
     st.closesD = closes;
     st.bDay = boll(closes, CFG.BOLL_PERIOD, CFG.BOLL_STD);
-    if(st.bDay) st.bDay.pos = bollPos(st.price, st.bDay);
+    if(st.bDay){ st.bDay.pos = bollPos(st.price, st.bDay); st.bDay.dPos = bollPosDisplay(st.price, st.bDay); }
     const maArr = sma(closes, CFG.MA_PERIOD);
     st.trend = trend(maArr, CFG.TREND_SLOPE_DAYS, CFG.TREND_UP, CFG.TREND_DOWN);
   } else { st.trend="unknown"; st.bDay=null; }
   if(kw.ok && kw.data && kw.data.length>=CFG.BOLL_PERIOD){
     const closes = kw.data.map(x=>+x.close);
     st.bWeek = boll(closes, CFG.BOLL_PERIOD, CFG.BOLL_STD);
-    if(st.bWeek) st.bWeek.pos = bollPos(st.price, st.bWeek);
+    if(st.bWeek){ st.bWeek.pos = bollPos(st.price, st.bWeek); st.bWeek.dPos = bollPosDisplay(st.price, st.bWeek); }
   } else { st.bWeek=null; }
+  // 月线布林
+  if(km.ok && km.data && km.data.length>=CFG.BOLL_PERIOD){
+    const closes = km.data.map(x=>+x.close);
+    st.bMonth = boll(closes, CFG.BOLL_PERIOD, CFG.BOLL_STD);
+    if(st.bMonth){ st.bMonth.pos = bollPos(st.price, st.bMonth); st.bMonth.dPos = bollPosDisplay(st.price, st.bMonth); }
+  } else { st.bMonth=null; }
 
   st.yld = yieldOf(st.price, ttm);
   st.keyPrices = keyPrices(ttm);
@@ -820,9 +922,32 @@ function bindCardEvents(){
     b.onclick = ()=>{
       const act=b.dataset.act, code=b.dataset.code;
       const s = getWatch().find(x=>x.code===code);
-      if(act==="del"){ if(confirm(`删除 ${s?s.name||code:code}?`)){ delStock(code); } }
+      if(act==="del"){
+        // 两步确认：第一次点击变红显示"确认?"，第二次点击才删除，3秒后自动恢复
+        if(b.dataset.confirming==="1"){
+          delStock(code);
+        } else {
+          b.dataset.confirming="1";
+          b.textContent="确认?";
+          b.style.color="#fff"; b.style.background="var(--red)";
+          setTimeout(()=>{ if(b && b.dataset.confirming==="1"){ b.dataset.confirming="0"; b.textContent="✕"; b.style.color=""; b.style.background=""; } }, 3000);
+        }
+      }
       else if(act==="refresh"){ if(s) loadOne(s); }
       else if(act==="retry"){ if(s) loadOne(s); }
+    };
+  });
+  // 点击标题区域切换单卡收起/展开
+  listEl.querySelectorAll("[data-toggle]").forEach(top=>{
+    top.onclick = (e)=>{
+      // 排除按钮点击
+      if(e.target.closest("[data-act]")) return;
+      const code = top.dataset.toggle;
+      const cur = _cardView[code] || _view;
+      _cardView[code] = cur==="collapsed" ? "expanded" : "collapsed";
+      // 只切换该卡片，不整页 re-render
+      const card = top.closest(".card");
+      if(card) card.classList.toggle("collapsed", _cardView[code]==="collapsed");
     };
   });
 }
@@ -847,25 +972,39 @@ function delStock(code){
 }
 
 /* ===================== 添加弹窗 + 搜索 ===================== */
-let _addSelCode="", _addSelName="";
 $("#btnAdd").onclick = ()=> openModal("addModal");
 function openModal(id){ $("#"+id).classList.add("show"); }
 document.querySelectorAll("[data-close]").forEach(b=> b.onclick=()=> $("#"+b.dataset.close).classList.remove("show"));
 
+/* ===================== Tag 输入式批量添加 ===================== */
 let _searchT=null;
+let _pickedTags = []; // [{code, name}]
+
+function renderTags(){
+  const tl = $("#tagList");
+  tl.innerHTML = _pickedTags.map(t=>`<span class="stock-tag">${t.name} ${t.code}<span class="x-btn" data-del="${t.code}">✕</span></span>`).join("");
+  tl.querySelectorAll("[data-del]").forEach(x=> x.onclick=()=>{
+    _pickedTags = _pickedTags.filter(t=> t.code !== x.dataset.del);
+    renderTags();
+  });
+}
+
 $("#addInput").oninput = (e)=>{
   const q = e.target.value.trim();
   $("#searchRes").style.display="none"; $("#searchRes").innerHTML="";
   clearTimeout(_searchT);
   if(!q) return;
   _searchT = setTimeout(async()=>{
-    // 纯数字 → 直接当代码；否则搜索
     if(/^\d{6}$/.test(q)){
-      _addSelCode=q; _addSelName="";
+      // 纯数字 → 直接当代码查行情
       const r = await api("quote",{code:q});
       $("#searchRes").style.display="block";
-      if(r.ok){ _addSelName=r.data.name||""; $("#searchRes").innerHTML=`<div class="it sel"><span>${r.data.name||""}</span><span class="c">${q}</span></div>`; }
-      else{ $("#searchRes").innerHTML=`<div class="it sel"><span>(新股票)</span><span class="c">${q}</span></div>`; }
+      if(r.ok){
+        $("#searchRes").innerHTML=`<div class="it sel" data-code="${q}" data-name="${r.data.name||""}"><span>${r.data.name||""}</span><span class="c">${q}</span></div>`;
+      } else {
+        $("#searchRes").innerHTML=`<div class="it sel" data-code="${q}" data-name=""><span>(新股票)</span><span class="c">${q}</span></div>`;
+      }
+      _bindSearchPick();
       return;
     }
     const r = await api("stock_list",{q,limit:20});
@@ -874,39 +1013,73 @@ $("#addInput").oninput = (e)=>{
       $("#searchRes").innerHTML=`<div class="it"><span class="muted">未找到，请直接输入6位代码</span></div>`;
       return;
     }
-    _addSelCode=""; _addSelName="";
     $("#searchRes").style.display="block";
     $("#searchRes").innerHTML = r.data.map(x=>`<div class="it" data-code="${x.code}" data-name="${x.name}"><span>${x.name}</span><span class="c">${x.code}</span></div>`).join("");
-    $("#searchRes").querySelectorAll(".it").forEach(it=>{
-      it.onclick = ()=>{
-        $("#searchRes").querySelectorAll(".it").forEach(z=>z.classList.remove("sel"));
-        it.classList.add("sel");
-        _addSelCode=it.dataset.code; _addSelName=it.dataset.name;
-        $("#addInput").value = `${it.dataset.name} ${it.dataset.code}`;
-      };
-    });
+    _bindSearchPick();
   }, 280);
 };
-$("#addConfirm").onclick = ()=>{
-  let code = _addSelCode || $("#addInput").value.trim();
-  if(!code){ alert("请输入或选择股票"); return; }
-  code = code.replace(/\D/g,"");
-  if(code.length!==6){ alert("请输入6位A股代码"); return; }
-  const name = _addSelName || "";
-  const ttmO = parseFloat($("#addTtm").value);
-  if(addStock({code, name})){
-    if(ttmO>0){ const ov=getOverride(); ov[code]=ttmO; setOverride(ov); }
-    closeModal("addModal"); resetAdd();
+
+function _bindSearchPick(){
+  $("#searchRes").querySelectorAll(".it[data-code]").forEach(it=>{
+    it.onclick = ()=>{
+      const code = it.dataset.code, name = it.dataset.name || "";
+      // 去重
+      if(_pickedTags.find(t=> t.code===code)) return;
+      _pickedTags.push({code, name});
+      $("#addInput").value="";
+      $("#searchRes").style.display="none";
+      $("#searchRes").innerHTML="";
+      renderTags();
+      $("#addInput").focus();
+    };
+  });
+}
+
+$("#addConfirm").onclick = async ()=>{
+  if(_pickedTags.length === 0){
+    alert("请先选择至少一只股票");
+    return;
   }
+  let added=0, failed=[];
+  const ttmO = parseFloat($("#addTtm").value);
+  closeModal("addModal");
+  for(const t of _pickedTags){
+    if(addStock({code:t.code, name:t.name})){
+      added++;
+      // 仅单只时应用兜底值
+      if(_pickedTags.length===1 && ttmO>0){ const ov=getOverride(); ov[t.code]=ttmO; setOverride(ov); }
+    } else {
+      failed.push(t.code);
+    }
+  }
+  resetAdd();
+  if(added>0) showToast({code:"BATCH", name:`添加完成`, price:0, level:`成功 ${added} 只${failed.length?`，失败 ${failed.length}：${failed.slice(0,5).join(",")}`:""}`, type:"buy"});
+  else if(failed.length) alert("全部添加失败（可能已存在）：\n"+failed.join(", "));
 };
 function closeModal(id){ $("#"+id).classList.remove("show"); }
-function resetAdd(){ $("#addInput").value=""; $("#addTtm").value=""; $("#searchRes").style.display="none"; _addSelCode=_addSelName=""; }
+function resetAdd(){ $("#addInput").value=""; $("#addTtm").value=""; $("#searchRes").style.display="none"; $("#searchRes").innerHTML=""; _pickedTags=[]; renderTags(); }
 
 /* ===================== 排序 ===================== */
 $("#sortSeg").querySelectorAll("button").forEach(b=> b.onclick=()=>{
   $("#sortSeg").querySelectorAll("button").forEach(z=>z.classList.remove("on"));
   b.classList.add("on"); _sort=b.dataset.sort; render();
 });
+
+/* ===================== 视图切换（收起/展开）===================== */
+(function(){
+  const vt = $("#viewToggle");
+  if(!vt) return;
+  // 初始化高亮当前视图
+  vt.querySelectorAll("button").forEach(z=>z.classList.toggle("on", z.dataset.view===_view));
+  vt.querySelectorAll("button").forEach(b=> b.onclick=()=>{
+    _view = b.dataset.view;
+    _cardView = {}; // 全局切换时清除单卡覆盖，保持全局生效
+    localStorage.setItem("ds_view", _view);
+    vt.querySelectorAll("button").forEach(z=>z.classList.remove("on"));
+    b.classList.add("on");
+    render();
+  });
+})();
 
 /* ===================== 刷新 ===================== */
 $("#btnRefresh").onclick = refreshAll;

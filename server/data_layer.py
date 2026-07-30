@@ -261,20 +261,20 @@ def _quote_pytdx(code: str) -> Optional[Dict]:
 
 # ===================== K线 kline =====================
 def get_kline(code: str, period: str = "daily", n: int = 130) -> Optional[List[Dict]]:
-    """获取日/周K收盘序列（前复权）。
+    """获取日/周/月K收盘序列（前复权）。
 
-    新浪源只提供日线；周线由日线本地重采样得到。
+    新浪源只提供日线；周线、月线由日线本地重采样得到。
     取数根数动态：默认 130（满足 MA60 + 近5日斜率 + BOLL20 的余量）。
     """
     code = _norm_code(code)
-    period = "weekly" if period == "weekly" else "daily"
+    period = period if period in ("daily", "weekly", "monthly") else "daily"
     n = max(int(n or 130), 70)
     ck = "kline:%s:%s:%d" % (code, period, n)
     cached = cache.get(ck, 12 * 60 * 60)
     if cached:
         return cached
 
-    # 始终先拉日线（新浪），再按需重采样为周线
+    # 始终先拉日线（新浪），再按需重采样为周线/月线
     daily = _kline_daily_sina(code)
     if not daily:
         # 东财备选
@@ -283,7 +283,9 @@ def get_kline(code: str, period: str = "daily", n: int = 130) -> Optional[List[D
         return None
 
     if period == "weekly":
-        res = _resample_weekly(daily, n)
+        res = _resample(daily, n, "W")
+    elif period == "monthly":
+        res = _resample(daily, n, "ME")
     else:
         res = daily[-n:]
     if not res:
@@ -346,15 +348,18 @@ def _kline_ak_em(code: str, period: str, n: int) -> Optional[List[Dict]]:
         return None
 
 
-def _resample_weekly(daily: List[Dict], n: int) -> List[Dict]:
-    """日线重采样为周线（收盘用最后一根、最高取max、最低取min）。"""
+def _resample(daily: List[Dict], n: int, rule: str = "W") -> List[Dict]:
+    """日线重采样为周线/月线（收盘用最后一根、最高取max、最低取min）。
+
+    rule: pandas resample 频率，"W"=周，"ME"=月末=月线。
+    """
     if not daily or not pd:
         return []
     try:
         df = pd.DataFrame(daily)
         df["date"] = pd.to_datetime(df["date"])
         df = df.set_index("date").sort_index()
-        w = df.resample("W").agg({
+        w = df.resample(rule).agg({
             "open": "first", "high": "max", "low": "min",
             "close": "last", "vol": "sum",
         }).dropna(subset=["close"])
@@ -414,18 +419,39 @@ def _div_ak_hist(code: str) -> Optional[Dict]:
         if df is None or len(df) == 0:
             return None
         cols = list(df.columns)
-        date_col = next((c for c in ["除权除息日", "除息日", "股权登记日", "公告日期"] if c in cols), None)
+        # 用公告日期做时间过滤（预案的除权除息日为空，按除权除息日会漏掉）
+        ann_col = "公告日期" if "公告日期" in cols else None
+        ex_date_col = next((c for c in ["除权除息日", "除息日", "股权登记日"] if c in cols), None)
+        date_col = ann_col or ex_date_col  # 至少有一个可用
         cash_col = next((c for c in ["派息", "现金分红"] if c in cols), None)
         proc_col = next((c for c in ["进度", "实施状态", "状态"] if c in cols), None)
         if not (date_col and cash_col):
             return None
         df = df.copy()
         df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
+        # TTM 窗口取 365 天（近12个月实际分红）
         cutoff = datetime.now() - timedelta(days=365)
         recent = df[df[date_col] >= cutoff].copy()
         if proc_col and len(recent) > 0:
-            recent = recent[recent[proc_col].astype(str).str.contains("实施", na=False)]
+            # 实施 → 纳入；预案 → 公告超 120 天（4个月）也纳入（数据源延迟，实际已实施）
+            now = datetime.now()
+            def _impl_or_old_plan(row):
+                status = str(row[proc_col]) if proc_col in row and pd.notna(row[proc_col]) else ""
+                if "实施" in status:
+                    return True
+                if "预案" in status and row[date_col] is not None and not pd.isna(row[date_col]):
+                    days_old = (now - row[date_col]).days
+                    if days_old >= 120:
+                        return True
+                return False
+            recent = recent[recent.apply(_impl_or_old_plan, axis=1)]
         recent[cash_col] = pd.to_numeric(recent[cash_col], errors="coerce").fillna(0)
+        # 去重：同金额的预案+实施只算一次（预案已实施后数据源可能仍保留预案记录）
+        # 按「派息金额」分组，同金额的优先保留「实施」状态那条
+        if proc_col and len(recent) > 1:
+            recent = recent.sort_values(by=[cash_col, proc_col], ascending=[True, False])
+            recent = recent.drop_duplicates(subset=[cash_col], keep="first")
+            recent = recent.sort_values(by=[date_col], ascending=False)
         total = 0.0
         details = []
         for _, r in recent.iterrows():
@@ -436,6 +462,7 @@ def _div_ak_hist(code: str) -> Optional[Dict]:
                     "date": str(r[date_col].date()) if r[date_col] is not None else "",
                     "per_share": per,
                     "plan": "每10股派%s元" % r[cash_col],
+                    "status": str(r[proc_col]) if proc_col in r and pd.notna(r[proc_col]) else "",
                     "source": "akshare",
                 })
         return {

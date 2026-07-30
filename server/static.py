@@ -28,8 +28,8 @@ def main():
     if os.path.isdir(web_dir):
         os.chdir(web_dir)
     handler = partial(NoCacheHandler, directory="." if os.path.isdir(".") else "/")
-    srv = ThreadingHTTPServer(("127.0.0.1", port), handler)
-    print("前端静态服务: http://127.0.0.1:%d  (no-cache)" % port)
+    srv = ThreadingHTTPServer(("0.0.0.0", port), handler)
+    print("前端静态服务: http://0.0.0.0:%d  (no-cache)" % port)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

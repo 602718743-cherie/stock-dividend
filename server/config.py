@@ -12,7 +12,7 @@ CACHE_DIR = BASE_DIR / ".cache"
 CACHE_DIR.mkdir(exist_ok=True)
 
 # ---- 服务 ----
-HOST = os.environ.get("HOST", "127.0.0.1")
+HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8000"))
 CORS_ORIGINS = ["*"]  # 本地开发：允许 file:// 前端直接 fetch
 

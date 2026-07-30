@@ -63,6 +63,11 @@ echo "============================================"
 echo " ✅ 启动完成"
 echo " 取数服务: http://127.0.0.1:8000"
 echo " 前端页面: http://127.0.0.1:8080/index.html"
+LAN_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "")
+if [ -n "$LAN_IP" ]; then
+  echo " 📱 手机访问: http://${LAN_IP}:8080/index.html"
+  echo "    （手机需与电脑连同一 WiFi）"
+fi
 echo "============================================"
 echo "（停止服务：kill $SERVER_PID $FRONTEND_PID 或关闭本终端窗口）"
 echo ""

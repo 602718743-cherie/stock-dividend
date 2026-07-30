@@ -63,8 +63,8 @@ def api_quote(code: str = Query(..., description="6位A股代码")):
 @app.get("/api/kline")
 def api_kline(
     code: str = Query(...),
-    period: str = Query("daily", pattern="^(daily|weekly)$"),
-    n: int = Query(130, ge=70, le=300),
+    period: str = Query("daily", pattern="^(daily|weekly|monthly)$"),
+    n: int = Query(130, ge=30, le=300),
 ):
     try:
         r = dl.get_kline(code, period, n)
