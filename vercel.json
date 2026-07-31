@@ -1,9 +1,12 @@
 {
-  "outputDirectory": "frontend",
+  "buildCommand": "echo 'no build needed'",
   "functions": {
     "api/*.py": { "runtime": "@vercel/python@latest" }
   },
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" }
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/supa-config.js", "dest": "/frontend/supa-config.js" },
+    { "src": "/$", "dest": "/frontend/index.html" },
+    { "src": "/(.+\\..+)", "dest": "/frontend/$1" }
   ]
 }
