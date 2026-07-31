@@ -1,13 +1,11 @@
 {
-  "version": 2,
-  "builds": [
-    { "src": "api/*.py", "use": "@vercel/python" }
-  ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1.py" },
-    { "src": "/(.*).html", "dest": "/frontend/$1.html" },
-    { "src": "/(.*).js", "dest": "/frontend/$1.js" },
-    { "src": "/(.*).css", "dest": "/frontend/$1.css" },
-    { "src": "/", "dest": "/frontend/index.html" }
+  "functions": {
+    "api/*.py": { "runtime": "@vercel/python@latest" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/supa-config.js", "destination": "/frontend/supa-config.js" },
+    { "source": "/(.*).html", "destination": "/frontend/$1.html" },
+    { "source": "/((?!api).*)", "destination": "/frontend/$1" }
   ]
 }
