@@ -1,4 +1,3 @@
-// Supabase 配置 — 部署前替换为你的实际凭证
-// 从 Supabase Dashboard → Settings → API 获取
-window.SUPA_URL = "https://YOUR_PROJECT.supabase.co";
-window.SUPA_KEY = "YOUR_ANON_KEY";
+// Supabase 配置
+window.SUPA_URL = "https://mibvqwdpvhikuszvmlph.supabase.co";
+window.SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pYnZxd2Rwdmhpa3VzenZtbHBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0ODI1NzEsImV4cCI6MjEwMTA1ODU3MX0.WlgDFzyDnH9CTPRJjLzXm9KprDcVONFwYnjsVk2GmoU";
