@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
 <title>红利股买卖建议助手</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supa-config.js"></script>
 <style>
   :root{
     --bg:#f4f6fa; --panel:#ffffff; --line:#e8ecf2; --text:#1f2733; --sub:#7a8599;
@@ -376,7 +378,10 @@ const CFG = {
   BUY_RATIO: [0.30, 0.30, 0.40],
   SELL_RATIO: [0.50, 0.50],
 };
-const API = `http://${window.location.hostname}:8000/api`;
+// API 地址：部署在 Vercel 时用同域 /api；本地开发时用 :8000
+const API = window.location.port === "8080"
+  ? `http://${window.location.hostname}:8000/api`
+  : `${window.location.origin}/api`;
 const LS = {
   list: "ds_watchlist",
   ops: "ds_operations",
@@ -385,20 +390,76 @@ const LS = {
   lastUpd: "ds_last_upd",
 };
 
-/* ===================== localStorage 存取 ===================== */
+/* ===================== 存储（localStorage + Supabase 云同步）=================== */
 const store = {
   get(k, def){ try{ const v = localStorage.getItem(k); return v? JSON.parse(v): def; }catch(e){ return def; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
 };
 
-function getWatch(){ return store.get(LS.list, []); }
-function setWatch(l){ store.set(LS.list, l); }
+// Supabase 客户端（凭证部署时注入）
+let _supabase = null;
+const SUPA_URL = window.SUPA_URL || "";
+const SUPA_KEY = window.SUPA_KEY || "";
+if(SUPA_URL && SUPA_KEY && window.supabase){
+  try{ _supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY); }catch(e){ _supabase=null; }
+}
+
+// 内存缓存（与 localStorage 双写，云同步在后台异步执行）
+let _wl = store.get(LS.list, []);
+let _ov = store.get(LS.ttmOverride, {});
+let _cloudSynced = false;
+
+async function syncFromCloud(){
+  if(!_supabase) return;
+  try{
+    const { data: wlData } = await _supabase.from("watchlist").select("*").order("created_at");
+    if(wlData){
+      _wl = wlData.map(x => ({code: x.code, name: x.name||""}));
+      store.set(LS.list, _wl);
+    }
+    const { data: ovData } = await _supabase.from("overrides").select("*");
+    if(ovData){
+      _ov = {};
+      ovData.forEach(x => _ov[x.code] = x.ttm_value);
+      store.set(LS.ttmOverride, _ov);
+    }
+    _cloudSynced = true;
+    if(typeof render === "function") render();
+  }catch(e){ console.warn("cloud sync failed:", e); }
+}
+
+async function syncWatchlistToCloud(){
+  if(!_supabase) return;
+  try{
+    // 全量替换：先删后插
+    await _supabase.from("watchlist").delete().neq("code","___IMPOSSIBLE___");
+    if(_wl.length > 0){
+      const rows = _wl.map(x => ({code: x.code, name: x.name||""}));
+      await _supabase.from("watchlist").insert(rows);
+    }
+  }catch(e){ console.warn("watchlist sync failed:", e); }
+}
+
+async function syncOverridesToCloud(){
+  if(!_supabase) return;
+  try{
+    await _supabase.from("overrides").delete().neq("code","___IMPOSSIBLE___");
+    const codes = Object.keys(_ov);
+    if(codes.length > 0){
+      const rows = codes.map(c => ({code: c, ttm_value: _ov[c]}));
+      await _supabase.from("overrides").insert(rows);
+    }
+  }catch(e){ console.warn("overrides sync failed:", e); }
+}
+
+function getWatch(){ return _wl; }
+function setWatch(l){ _wl = l; store.set(LS.list, l); syncWatchlistToCloud(); }
 function getOps(){ return store.get(LS.ops, []); }
 function setOps(o){ store.set(LS.ops, o); }
 function getRemind(){ return store.get(LS.remind, {}); }
 function setRemind(r){ store.set(LS.remind, r); }
-function getOverride(){ return store.get(LS.ttmOverride, {}); }   // { code: ttm }
-function setOverride(o){ store.set(LS.ttmOverride, o); }
+function getOverride(){ return _ov; }
+function setOverride(o){ _ov = o; store.set(LS.ttmOverride, o); syncOverridesToCloud(); }
 
 /* ===================== 取数请求（全部异常捕获，绝不外抛）===================== */
 async function api(path, params){
@@ -412,7 +473,7 @@ async function api(path, params){
     return {ok:false, error:(j&&j.error)||"响应格式异常"};
   }catch(e){
     // 任何网络异常（含 fetch failed / Failed to fetch / NetworkError）统一降级
-    return {ok:false, error:"无法连接本地取数服务（端口8000未启动）"};
+    return {ok:false, error:"无法连接取数服务"};
   }
 }
 
@@ -1169,6 +1230,7 @@ $("#svcRetry").onclick = ()=> onSvcUp();
 function updateLastUpd(){ const v=store.get(LS.lastUpd,""); $("#lastUpd").textContent = v? `最近更新 ${v}`:""; }
 
 async function boot(){
+  await syncFromCloud();   // 先从 Supabase 拉云数据（覆盖 localStorage）
   updOpsNb();
   updateLastUpd();
   await checkSvc();
