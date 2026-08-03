@@ -1,4 +1,3 @@
 {
-  "buildCommand": "echo skip",
-  "outputDirectory": "."
+  "buildCommand": "pip install -r requirements.txt"
 }

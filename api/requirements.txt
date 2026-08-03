@@ -1,3 +1,0 @@
-# Vercel Python serverless functions dependencies
-# Only lightweight packages — no pandas/akshare (too heavy for serverless)
-requests>=2.28.0
